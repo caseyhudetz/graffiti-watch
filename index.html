@@ -197,6 +197,45 @@ footer{padding:16px var(--pad) 34px;font-size:10.5px;color:var(--dim);line-heigh
  #v-map.on{grid-template-columns:1fr minmax(380px,430px)}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ---------- murals ---------- */
+.mwrap{background:none;border:0}
+.mpin{position:absolute;left:0;top:0;width:13px;height:13px;border-radius:3px;
+ background:var(--acc);border:1.5px solid #0A0C10;box-shadow:0 0 0 1.5px var(--acc);
+ transform:translate(-50%,-50%);cursor:pointer}
+.mpin.sel{background:#fff;box-shadow:0 0 0 2px #fff,0 0 16px rgba(255,255,255,.55)}
+.mpin.fresh:after{content:'';position:absolute;left:50%;top:50%;width:13px;height:13px;
+ border-radius:5px;border:2px solid var(--acc);transform:translate(-50%,-50%);
+ animation:mpop 1.5s ease-out infinite}
+@keyframes mpop{0%{width:13px;height:13px;opacity:.85}100%{width:56px;height:56px;opacity:0}}
+.ov-bl b.msq{display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--acc);
+ margin-right:6px;vertical-align:-1px}
+.tag{display:inline-block;font-size:9px;letter-spacing:.09em;text-transform:uppercase;
+ padding:3px 7px;border-radius:2px;border:1px solid var(--line2);color:var(--dim);
+ margin:0 5px 5px 0;line-height:1.3}
+.tag.survey{border-color:var(--acc);color:var(--acc)}
+.tag.reg{border-color:var(--blue);color:var(--blue)}
+.tag.warn{border-color:var(--warm);color:var(--warm)}
+.photo{display:block;line-height:0;border-bottom:1px solid var(--line);background:var(--ink)}
+.photo img{width:100%;height:200px;object-fit:cover;display:block}
+.nophoto{height:120px;display:flex;align-items:center;justify-content:center;color:var(--dim);
+ font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid var(--line);
+ background:repeating-linear-gradient(45deg,#12161D,#12161D 9px,#161B23 9px,#161B23 18px)}
+.mmeta{font-size:11.5px;color:var(--dim);line-height:1.7;margin-top:10px}
+.mmeta b{color:var(--paper);font-weight:500}
+#muralCards{margin-top:20px;display:grid;gap:16px;grid-template-columns:1fr}
+#muralIntro{margin-top:16px}
+.duo2{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);
+ border:1px solid var(--line);border-radius:4px;overflow:hidden;margin-top:12px}
+.duo2>div{background:var(--card);padding:11px 12px}
+.duo2 b{font-family:var(--disp);font-size:19px;font-weight:800;display:block;letter-spacing:-.03em;line-height:1}
+.duo2 s{text-decoration:none;font-size:8.5px;letter-spacing:.08em;text-transform:uppercase;
+ color:var(--dim);display:block;margin-top:6px}
+@media(min-width:1000px){
+ #v-murals.on{overflow-y:auto}
+ #muralCards{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(min-width:1500px){#muralCards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.mpin.fresh:after{animation:none;opacity:0}}
 </style></head><body>
 
 <div id="boot"><div>
@@ -208,6 +247,7 @@ footer{padding:16px var(--pad) 34px;font-size:10.5px;color:var(--dim);line-heigh
  <nav id="nav">
   <button class="on" data-v="map">Map</button>
   <button data-v="spots">Hotspots</button>
+  <button data-v="murals">Murals</button>
  </nav>
 </div>
 
@@ -224,6 +264,7 @@ footer{padding:16px var(--pad) 34px;font-size:10.5px;color:var(--dim);line-heigh
     <button class="on" data-m="now">Open now</button>
     <button data-m="hist">Two years</button>
    </div>
+   <div class="seg" id="mtog"><button class="on" id="mtogBtn">Murals</button></div>
   </div>
   <div class="hintbar" id="hint"></div>
   <div class="overlay ov-bl" id="legend"></div>
@@ -237,6 +278,17 @@ footer{padding:16px var(--pad) 34px;font-size:10.5px;color:var(--dim);line-heigh
 
  <div class="side" id="side"></div>
 </section>
+
+<!-- ============ MURALS ============ -->
+<section class="view" id="v-murals"><div class="pane">
+ <h2>Murals in the ward</h2>
+ <p class="copy">Two sources. The city&rsquo;s Mural Registry is authoritative but registration is
+  voluntary, so it undercounts, and it records only the year a mural went up. The walking survey
+  fills the gaps and carries photographs and tighter dates. Where both describe the same wall the
+  survey wins.</p>
+ <div id="muralIntro"></div>
+ <div id="muralCards"></div>
+</div></section>
 
 <!-- ============ HOTSPOTS ============ -->
 <section class="view" id="v-spots"><div class="pane">
@@ -443,6 +495,7 @@ function initMap(){
  heat=L.heatLayer([],{radius:24,blur:19,max:4.5,minOpacity:.22,gradient:GRAD});
  liveLayer=L.layerGroup().addTo(map);
  ringLayer=L.layerGroup().addTo(map);
+ muralLayer=L.layerGroup().addTo(map);
  fitWard();
 }
 function fitWard(){ map.invalidateSize(); map.fitBounds(WARD(),{padding:[20,20]}) }
@@ -466,6 +519,8 @@ function legend(){
     '<span><i style="background:#8A6BD1"></i>Over 30 days</span>'
   : '<span>Bright means reported and not yet cleared</span>'+
     '<span>Spots fade once the city clears them</span>';
+ if(muralsOn&&MUR.length)$('legend').innerHTML+=
+  '<span><b class="msq"></b>Mural'+(mode==='hist'?', appearing when it was painted':'')+'</span>';
 }
 
 /* ----- open now ----- */
@@ -482,6 +537,7 @@ function drawNow(){
    fillColor:ageColor(r.ageD),fillOpacity:.5,renderer:rend}).addTo(liveLayer)
    .bindTooltip('<b>'+titled(r.addr)+'</b><br>open '+ageText(r.ageD),{sticky:true});
  });
+ drawMurals();
 }
 /* ----- history ----- */
 function drawHist(){
@@ -497,6 +553,7 @@ function drawHist(){
  $('tDate').textContent=new Date(D0+t*864e5).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
  $('head').style.left=(100*t/NDAY)+'%';
  D._h={tot,done,open};
+ drawMurals();
  if(mode==='hist')renderSide();
 }
 function spark(){const c=$('spark'),r=c.getBoundingClientRect();if(!r.width)return;
@@ -559,7 +616,7 @@ function lookup(q){
  if(!q.trim())return;
  const g=geocode(q);
  if(g.err){showHint(g.err,true);return}
- focus=g; shown=20;
+ focus=g; muralSel=null; shown=20;
  showHint('Showing '+titled(g.label)+' and everything within about three blocks.');
  ringLayer.clearLayers();
  L.circle([g.lat,g.lng],{radius:BLOCK_M,color:'#3B8EDB',weight:1.1,dashArray:'4 4',fill:false,renderer:rend,interactive:false}).addTo(ringLayer);
@@ -593,6 +650,7 @@ function blockStats(g){
 /* ---------------- side panel ---------------- */
 function renderSide(){
  const s=$('side');
+ if(muralSel){ s.innerHTML=muralPanel(); wireSide(); return }
  if(focus){ s.innerHTML=blockPanel(); wireSide(); return }
  s.innerHTML = mode==='hist' ? histPanel() : nowPanel();
  wireSide();
@@ -679,6 +737,7 @@ function blockPanel(){
 function wireSide(){
  const m=$('more'); if(m)m.onclick=()=>{shown+=40;renderSide()};
  const cf=$('clearFocus'); if(cf)cf.onclick=clearFocus;
+ const cm=$('clearMural'); if(cm)cm.onclick=clearMural;
  document.querySelectorAll('#side .chip').forEach(b=>b.onclick=()=>{
   filt=b.dataset.f;shown=20;if(mode==='now')drawNow();renderSide()});
  document.querySelectorAll('#side .item').forEach(b=>b.onclick=()=>{
@@ -740,6 +799,261 @@ function drawSpots(){
   :'<div><span>Nothing has tripped the seven-day rule recently.</span></div>';
 }
 
+/* ---------------- murals ---------------- */
+/* Two sources feed this. The city's Mural Registry is authoritative but
+   registration is voluntary, so it undercounts, and Year Installed is the only
+   date it carries. murals.json is the walking survey: photographs, real
+   addresses and tighter dates. Where both describe the same wall, the survey
+   wins and the registry only fills the fields the survey left blank. */
+const MURAL_SRC='https://data.cityofchicago.org/resource/we8h-apcf.json';
+const MURAL_R=100;        /* metres. The radius we will eventually measure in. */
+const SAME_MURAL_M=25;    /* two records this close are the same wall */
+let MUR=[], muralLayer=null, muralsOn=true, muralSel=null, muralWarn='';
+const BASE_MONTHS=72;
+let BASE=null, BASE0=0, baseState='loading';
+
+/* Only three columns, so six years costs less over the wire than the two-year
+   pull the rest of the page runs on. Fired after first paint, never awaited. */
+async function fetchBaseline(){
+ const since=new Date(Date.now()-BASE_MONTHS*30.44*864e5).toISOString().slice(0,19);
+ const rows=[],page=5000;
+ try{
+  for(let off=0;off<150000;off+=page){
+   const u=new URL(SODA);
+   u.searchParams.set('$select','created_date,latitude,longitude');
+   u.searchParams.set('$where',"ward=44 AND sr_type='Graffiti Removal Request' AND created_date >= '"+since+"'");
+   u.searchParams.set('$order','created_date');
+   u.searchParams.set('$limit',String(page));
+   u.searchParams.set('$offset',String(off));
+   const r=await fetch(u);
+   if(!r.ok)throw new Error(r.status);
+   const b=await r.json(); rows.push(...b);
+   if(b.length<page)break;
+  }
+ }catch(e){ baseState='failed'; return }
+ BASE0=Date.parse(since);
+ BASE=rows.filter(r=>r.latitude&&r.longitude)
+  .map(r=>({t:Date.parse(r.created_date),lat:+r.latitude,lng:+r.longitude}));
+ baseState='ready';
+}
+
+/* Ray casting against the ward outline. Safer than trusting a ward column,
+   which is a string in some datasets and a number in others. */
+function inRing(lat,lng){
+ let inside=false;
+ for(let i=0,j=RING.length-1;i<RING.length;j=i++){
+  const yi=RING[i][0],xi=RING[i][1],yj=RING[j][0],xj=RING[j][1];
+  if((yi>lat)!==(yj>lat)&&lng<(xj-xi)*(lat-yi)/(yj-yi)+xi)inside=!inside;
+ }
+ return inside;
+}
+/* Socrata renames columns over time, so match on a fragment rather than on an
+   exact field name. Alternatives are tried in order of preference. */
+function pickField(o,alts){
+ for(const a of alts)for(const k in o){
+  if(!k.toLowerCase().includes(a))continue;
+  const v=o[k];
+  if(v!==null&&v!==undefined&&typeof v!=='object'&&String(v).trim()!=='')return String(v).trim();
+ }
+ return '';
+}
+function registryLatLng(r){
+ let lat=parseFloat(pickField(r,['latitude'])),lng=parseFloat(pickField(r,['longitude']));
+ if(Number.isFinite(lat)&&Number.isFinite(lng))return[lat,lng];
+ for(const k in r){                       /* fall back to the location column */
+  const v=r[k]; if(!v||typeof v!=='object')continue;
+  if(v.latitude&&v.longitude)return[parseFloat(v.latitude),parseFloat(v.longitude)];
+  if(v.coordinates&&v.coordinates.length===2)return[+v.coordinates[1],+v.coordinates[0]];
+ }
+ return[NaN,NaN];
+}
+function fromRegistry(r,i){
+ const[lat,lng]=registryLatLng(r);
+ if(!Number.isFinite(lat)||!Number.isFinite(lng))return null;
+ const yr=parseInt(pickField(r,['year_installed','installed']),10);
+ return{id:'reg-'+(pickField(r,['registration'])||i),src:'registry',photo:'',
+  title:pickField(r,['artwork_title','title']),
+  artist:pickField(r,['artist']),
+  org:pickField(r,['commissioning','affiliated','organization']),
+  media:pickField(r,['media']),
+  addr:pickField(r,['street_address','address']),
+  notes:pickField(r,['description_of']),
+  lat,lng,
+  /* A year is all we get, so sit the mural in the middle of it rather than
+     pretending it went up on 1 January. */
+  painted:Number.isFinite(yr)?yr+'-07-01':'',
+  conf:Number.isFinite(yr)?'year':'unknown'};
+}
+function fromSurvey(m){
+ const lat=+m.lat,lng=+m.lng;
+ if(!Number.isFinite(lat)||!Number.isFinite(lng))return null;
+ return{id:m.id||'',src:'survey',photo:m.photo||'',title:m.title||'',artist:m.artist||'',
+  org:m.org||'',media:m.media||'',addr:m.addr||'',notes:m.notes||'',lat,lng,
+  painted:m.painted||'',conf:m.conf||'unknown',surveyed:m.surveyed||''};
+}
+async function loadMurals(){
+ let survey=[],registry=[],regFailed=false;
+ try{
+  const r=await fetch('murals.json',{cache:'no-store'});
+  if(r.ok){const j=await r.json();survey=(j.murals||[]).map(fromSurvey).filter(Boolean)}
+ }catch(e){/* no survey yet is the normal state on day one */}
+ try{
+  const u=new URL(MURAL_SRC); u.searchParams.set('$limit','2000');
+  const r=await fetch(u);
+  if(r.ok){const rows=await r.json();
+   registry=rows.map(fromRegistry).filter(Boolean).filter(m=>inRing(m.lat,m.lng))}
+  else regFailed=true;
+ }catch(e){regFailed=true}
+
+ const merged=survey.slice();
+ for(const r of registry){
+  const hit=merged.find(m=>metres(m.lat,m.lng,r.lat,r.lng)<SAME_MURAL_M);
+  if(!hit){merged.push(r);continue}
+  for(const k of['title','artist','org','media','addr','notes'])if(!hit[k]&&r[k])hit[k]=r[k];
+  if(!hit.painted&&r.painted){hit.painted=r.painted;hit.conf=r.conf}
+  hit.src='both';
+ }
+ MUR=merged.map(m=>Object.assign({},m,{
+   day:m.painted?(Date.parse(m.painted+'T12:00:00')-D0)/864e5:null}))
+  .sort((a,b)=>(a.day===null)-(b.day===null)||a.day-b.day);
+
+ const undated=MUR.filter(m=>m.day===null).length;
+ muralWarn=regFailed?'The city mural registry could not be reached, so only the walking survey is shown.'
+  :(undated?undated+' mural'+(undated>1?'s have':' has')+' no painted date yet, so '+
+    (undated>1?'they stay':'it stays')+' off the timeline.':'');
+}
+function paintedText(m){
+ if(!m.painted)return'painted: date unknown';
+ const d=new Date(m.painted+'T12:00:00');
+ if(m.conf==='year')return'painted in '+d.getFullYear()+' (year only)';
+ if(m.conf==='month')return'painted '+d.toLocaleDateString('en-US',{month:'long',year:'numeric'});
+ if(m.conf==='day')return'painted '+d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+ return'painted around '+d.getFullYear();
+}
+function srcTag(m){
+ return m.src==='survey'?'<span class="tag survey">Surveyed</span>'
+  :m.src==='both'?'<span class="tag survey">Surveyed</span><span class="tag reg">Registered</span>'
+  :'<span class="tag reg">City registry</span>';
+}
+/* Raw counts inside MURAL_R for the year either side of the install date, with
+   the ward-wide change over the very same weeks alongside. The comparison is
+   the whole point: on its own the first number says nothing, because murals go
+   up on walls that just had a bad year and those walls improve regardless. */
+function muralImpact(m){
+ if(m.day===null)return{skip:'no painted date yet'};
+ if(baseState==='loading')return{skip:'the six-year history is still loading',wait:true};
+ if(baseState==='failed'||!BASE)return{skip:'the six-year history could not be loaded'};
+ const T=D0+m.day*864e5,yr=365*864e5,now=Date.now();
+ if(T-yr<BASE0)return{skip:'painted before the six-year history begins'};
+ if(T+yr>now)return{skip:'painted too recently to have a full year after it'};
+ const win=(rows,a,b)=>rows.filter(r=>r.t>=a&&r.t<b).length;
+ const near=BASE.filter(r=>metres(m.lat,m.lng,r.lat,r.lng)<=MURAL_R);
+ const before=win(near,T-yr,T),after=win(near,T,T+yr);
+ const wb=win(BASE,T-yr,T),wa=win(BASE,T,T+yr);
+ if(!wb)return{skip:'the history holds no reports either side of that date'};
+ return{before,after,wardBefore:wb,wardAfter:wa,
+  pct:before?Math.round(100*(after-before)/before):null,
+  wardPct:wb?Math.round(100*(wa-wb)/wb):null};
+}
+function pctText(p){
+ if(p===null||p===undefined)return'--';
+ return(p>0?'+':p<0?'\u2212':'')+Math.abs(p)+'%';
+}
+function drawMurals(){
+ if(!muralLayer)return;
+ muralLayer.clearLayers();
+ if(!muralsOn||!MUR.length)return;
+ const hist=(mode==='hist');
+ MUR.forEach(m=>{
+  if(hist&&(m.day===null||m.day>t))return;
+  const fresh=hist&&m.day>t-21;
+  const cls='mpin'+(fresh?' fresh':'')+(muralSel&&muralSel.id===m.id?' sel':'');
+  L.marker([m.lat,m.lng],{keyboard:false,riseOnHover:true,
+   icon:L.divIcon({className:'mwrap',iconSize:[0,0],html:'<i class="'+cls+'"></i>'})})
+   .addTo(muralLayer)
+   .bindTooltip('<b>'+(m.title||'Untitled mural')+'</b>'+(m.artist?'<br>'+m.artist:'')+
+    '<br>'+paintedText(m),{direction:'top'})
+   .on('click',()=>selectMural(m));
+ });
+}
+function selectMural(m){
+ muralSel=m; focus=null;
+ ringLayer.clearLayers();
+ L.circle([m.lat,m.lng],{radius:MURAL_R,color:'#C6F135',weight:1.1,dashArray:'4 4',
+  fill:false,renderer:rend,interactive:false}).addTo(ringLayer);
+ $('hint').className='hintbar';
+ show('map');
+ setTimeout(()=>{map.invalidateSize();map.flyTo([m.lat,m.lng],17,{duration:.8})},60);
+ drawMurals(); renderSide();
+}
+function clearMural(){
+ muralSel=null; ringLayer.clearLayers(); drawMurals(); renderSide(); fitWard();
+}
+function muralPanel(){
+ const m=muralSel,I=muralImpact(m);
+ let impact;
+ if(I.skip){
+  impact='<p class="copy" style="margin-top:12px;color:var(--dim)">No before and after yet &mdash; '+
+   I.skip+'.</p>';
+ }else{
+  impact='<div class="duo2">'+
+   '<div><b style="color:'+(I.after<I.before?'var(--done)':'var(--open)')+'">'+pctText(I.pct)+
+    '</b><s>This wall, within '+MURAL_R+'m</s></div>'+
+   '<div><b>'+pctText(I.wardPct)+'</b><s>The whole ward, same weeks</s></div></div>'+
+   '<p class="mmeta">'+I.before+' reports in the year before, '+I.after+' in the year after. '+
+   'The ward went from '+I.wardBefore+' to '+I.wardAfter+'. '+
+   '<b>This is a raw count, not an answer.</b> Murals tend to go up on walls that have just had a '+
+   'bad year, and those walls get better on their own. Read the two figures against each other, '+
+   'and treat the gap as a question rather than a result.</p>';
+ }
+ return '<div class="sec">'+
+  '<div class="eyebrow">Mural</div>'+
+  '<div class="rhead">'+(m.title||'Untitled mural')+'</div>'+
+  '<div class="rsub">'+(m.addr?titled(m.addr)+' &middot; ':'')+paintedText(m)+'</div>'+
+  '<div style="margin-top:10px">'+srcTag(m)+
+   (m.conf==='year'?'<span class="tag warn">Year only</span>':'')+
+   (m.day===null?'<span class="tag warn">Undated</span>':'')+'</div>'+
+  (m.photo?'<div class="photo" style="margin-top:12px;border:1px solid var(--line);border-radius:4px;overflow:hidden">'+
+    '<img src="'+m.photo+'" alt="'+(m.title||'Mural')+'" loading="lazy"></div>':'')+
+  '<p class="mmeta">'+(m.artist?'<b>'+m.artist+'</b>':'Artist not recorded')+
+   (m.org?'<br>'+m.org:'')+(m.media?'<br>'+m.media:'')+'</p>'+
+  impact+
+  '<div class="btnrow"><button class="btn" id="clearMural">Back to ward</button></div>'+
+ '</div>'+
+ (m.notes?'<div class="sec"><h3>Notes</h3><p class="copy">'+m.notes+'</p></div>':'');
+}
+function drawMuralCards(){
+ const dated=MUR.filter(m=>m.day!==null),surveyed=MUR.filter(m=>m.src!=='registry');
+ $('muralIntro').innerHTML='<div class="duo2">'+
+  '<div><b>'+MUR.length+'</b><s>Murals located in the ward</s></div>'+
+  '<div><b>'+surveyed.length+'</b><s>Of those, walked and photographed</s></div>'+
+  '<div><b>'+dated.length+'</b><s>With a painted date</s></div>'+
+  '<div><b>'+MUR.filter(m=>m.conf==='day'||m.conf==='month').length+'</b><s>Dated tighter than a year</s></div>'+
+  '</div>'+(muralWarn?'<p class="copy" style="margin-top:12px;color:var(--warm)">'+muralWarn+'</p>':'');
+
+ $('muralCards').innerHTML=MUR.length?MUR.map((m,i)=>{
+  const I=muralImpact(m);
+  return '<div class="card">'+
+   (m.photo?'<div class="photo"><img src="'+m.photo+'" alt="'+(m.title||'Mural')+'" loading="lazy"></div>'
+    :'<div class="nophoto">No photograph yet</div>')+
+   '<div class="body">'+
+   '<div class="rank">'+paintedText(m)+'</div>'+
+   '<h3>'+(m.title||'Untitled mural')+'</h3>'+
+   '<p class="mmeta">'+(m.artist?'<b>'+m.artist+'</b>':'Artist not recorded')+
+    (m.addr?'<br>'+titled(m.addr):'')+'</p>'+
+   '<div style="margin-top:10px">'+srcTag(m)+
+    (m.conf==='year'?'<span class="tag warn">Year only</span>':'')+
+    (m.day===null?'<span class="tag warn">Needs a date</span>':'')+'</div>'+
+   '<p class="note">'+(I.skip?'No before and after yet &mdash; '+I.skip+'.'
+     :'<b>'+I.before+' &rarr; '+I.after+'</b> reports within '+MURAL_R+'m, the year either side '+
+      'of the paint going on ('+pctText(I.pct)+'). The ward as a whole went '+pctText(I.wardPct)+
+      ' over those same weeks.')+'</p>'+
+   '<div class="btnrow"><button class="btn primary" data-m="'+i+'">On the map</button></div>'+
+   '</div></div>';
+ }).join(''):'<p class="copy" style="color:var(--dim)">Nothing yet. Drop photographs into '+
+  '<b>photos/</b>, run <b>tools/import_murals.py</b>, and they will appear here and on the map.</p>';
+}
+
 /* ---------------- nav ---------------- */
 function show(v){
  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
@@ -747,10 +1061,17 @@ function show(v){
  setTimeout(()=>{
   if(v==='map'&&map){map.invalidateSize();labelSync&&labelSync();if(mode==='hist')spark()}
   if(v==='spots')drawSpots();
+  if(v==='murals')drawMuralCards();
  },50);
 }
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)});
 $('mode').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)});
+$('mtogBtn').onclick=()=>{muralsOn=!muralsOn;
+ $('mtogBtn').classList.toggle('on',muralsOn);
+ if(!muralsOn&&muralSel)clearMural(); else drawMurals();
+ legend()};
+$('muralCards').addEventListener('click',e=>{
+ const b=e.target.closest('button[data-m]'); if(b)selectMural(MUR[+b.dataset.m])});
 $('go').onclick=()=>lookup($('q').value);
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter')lookup($('q').value)});
 addEventListener('resize',()=>{if(map){map.invalidateSize();labelSync&&labelSync()}if(mode==='hist')spark()});
@@ -763,11 +1084,16 @@ addEventListener('resize',()=>{if(map){map.invalidateSize();labelSync&&labelSync
   $('bootMsg').textContent='Working out the patterns\u2026';
   await new Promise(r=>setTimeout(r,16));
   D=build(rows,since);
+  await loadMurals();
  }catch(e){
   $('bootMsg').innerHTML='Could not load the data.<br>'+e.message+'<br><br>Reload in a moment to try again.';
   return;
  }
  $('boot').remove();
  initMap(); setMode('now');
+ fetchBaseline().then(()=>{
+  if(document.getElementById('v-murals').classList.contains('on'))drawMuralCards();
+  if(muralSel)renderSide();
+ });
 })();
 </script></body></html>
