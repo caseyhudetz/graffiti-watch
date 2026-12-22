@@ -388,7 +388,7 @@ footer.lv-foot{padding:16px var(--pad) 34px}
 <!-- ============ HOTSPOTS ============ -->
 <section class="view" id="v-spots"><div class="pane">
  <h2>The five worst places</h2>
- <p class="copy">Reports within 35 metres are merged, so one storefront row filed under several street numbers reads as one place.</p>
+ <p class="copy">Reports within 115 feet of each other are merged, so one storefront row filed under several street numbers reads as one place.</p>
  <div id="cards"></div>
  <h2 style="margin-top:30px">Rising</h2>
  <p class="copy">Blocks whose second report came within a week of the first. About half of those go on to become chronic. These have not yet.</p>
@@ -582,7 +582,7 @@ function baseGeography(m,r){
   {stroke:false,fillColor:'#FAFAF8',fillOpacity:.6,renderer:r,interactive:false}).addTo(m);
 }
 function initMap(){
- map=L.map('map',{zoomControl:false,preferCanvas:true,attributionControl:false});
+ map=L.map('map',{zoomSnap:.25,zoomControl:false,preferCanvas:true,attributionControl:false});
  L.control.zoom({position:'bottomright'}).addTo(map);
  rend=L.canvas({padding:.3});
  baseGeography(map,rend);
@@ -752,7 +752,7 @@ function nowPanel(){
    new Date(r.created).toLocaleDateString('en-US',{month:'short',day:'numeric'})+' &middot; '+r.sr+'</span></span>'+
   '<span class="age">open<br>'+ageText(r.ageD)+'</span></button>').join('');
  return '<div class="sec hero"><div class="eyebrow">Right now</div>'+
-  '<b>'+D.openRows.length+'</b><s>graffiti removal requests are open across the ward</s></div>'+
+  '<b>'+D.openRows.length+'</b><s>graffiti removal requests are open across the 44th Ward. Tap a dot to see one, or check your own address.</s></div>'+
  '<div class="sec"><div class="trio">'+
   '<div><b style="color:var(--hot)">'+D.freshWeek+'</b><s>Filed this week</s></div>'+
   '<div><b style="color:var(--warn-ink)">'+D.stuck+'</b><s>Open 90 days+</s></div>'+
@@ -764,6 +764,7 @@ function nowPanel(){
   '<div><b>'+(D.medClearH!==null?Math.round(D.medClearH)+'h':'--')+'</b><s>Median to clear</s></div>'+
   '<div><b style="color:var(--hot)">'+(D.medRetagD!==null?Math.round(D.medRetagD)+'d':'--')+'</b><s>Until tagged again</s></div></div>'+
   '<p class="copy" style="margin-top:11px">Removal is close to immediate. Return is measured in weeks. <b>The gap between those numbers is the whole opportunity.</b></p></div>'+
+ '<div class="sec"><h3>See some that is not here?</h3><p class="copy">Gone files the report from one photo.</p><div class="btnrow"><a class="btn primary" href="https://gone.hudetz.workers.dev/" target="_blank" rel="noopener">Report it with Gone</a></div></div>'+
  '<div class="sec"><h3>Open requests</h3>'+
   '<div class="chips">'+
    ['all|All','new|Under 3 days','mid|3 to 30 days','old|Over 30 days'].map(c=>{const[k,l]=c.split('|');
@@ -813,14 +814,14 @@ function blockPanel(){
  (R.top.length?'<div class="sec"><h3>Busiest addresses nearby</h3><div class="near">'+
    R.top.map(t2=>'<div><b>'+titled(t2[0])+'</b><span>'+t2[1]+' report'+(t2[1]>1?'s':'')+'</span></div>').join('')+'</div></div>':'')+
  (R.nearest?'<div class="sec"><p class="copy">Nearest chronic site is <b>'+titled(R.nearest.label)+'</b>, about '+
-   Math.round(R.nd)+' metres away, with '+R.nearest.n+' reports on record.'+
+   (Math.round(R.nd*3.28084/10)*10).toLocaleString('en-US')+' feet away, with '+R.nearest.n+' reports on record.'+
    (R.nd<250?' Graffiti tends to spread within a block, so that one matters to you.':'')+'</p></div>':'')+
  '<div class="sec"><div class="todo"><h4>If there is graffiti here now</h4><ol>'+
-  '<li><b>Report it to 311.</b> Crews clear the ward in about '+(D.medClearH?Math.round(D.medClearH):17)+' hours once a request is filed.</li>'+
+  '<li><b>Report it to 311.</b> <a href="https://gone.hudetz.workers.dev/" target="_blank" rel="noopener" style="color:inherit">Gone</a> does it from one photo. Crews clear the ward in about '+(D.medClearH?Math.round(D.medClearH):17)+' hours once a request is filed.</li>'+
   '<li><b>On private property the owner has to act.</b> The Lakeview East Chamber cannot touch private property, so the building owner and the business tenant both need to know.</li>'+
   '<li><b>File a police report for criminal damage to property.</b> It is what makes the incident countable.</li>'+
   '<li><b>Share camera footage with police</b> if the building has cameras.</li>'+
-  '<li><b>If this address keeps coming back</b>, removal speed is not the fix. Ask about an anti-graffiti coating or a mural, and about the Chamber facade improvement programme.</li>'+
+  '<li><b>If this address keeps coming back</b>, removal speed is not the fix. Ask about an anti-graffiti coating or a mural, and about the Chamber facade improvement program.</li>'+
  '</ol></div></div>';
 }
 function wireSide(){
@@ -842,7 +843,7 @@ function noteFor(s){
  if(s.retagD!==null&&s.clearH!==null&&s.retagD<=7)
   b.push('Cleared in about '+Math.round(s.clearH)+' hours and tagged again within '+Math.round(s.retagD)+' days. <b>Removal speed is not the problem here.</b>');
  else if(s.retagD!==null)b.push('Comes back after about '+Math.round(s.retagD)+' days.');
- if(s.sweeps>=3)b.push('City sweep crews find it independently, so this is not one neighbour\u2019s route.');
+ if(s.sweeps>=3)b.push('City sweep crews find it independently, so this is not one neighbor\u2019s route.');
  else b.push('Almost entirely resident-reported, so the real load may be higher.');
  if(s.nightShare>=55)b.push(s.nightShare+'% of reports are filed after dark, which fits a surface only visible at night such as a rolldown gate.');
  b.push('<b>Worth trying:</b> a permanent anti-graffiti coating or a mural, installed in late winter before the spring rise.');
