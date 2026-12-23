@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=IBM+Plex+Mono:wght@400;500;600&family=Public+Sans:wght@400;500;600;700&display=swap">
 <style>
-/* lakeview:start v3
+/* lakeview:start v4
    The shared look for every Lakeview app. Source of truth:
    github.com/caseyhudetz/lab-template/blob/main/design/lakeview.css
    Do not edit this copy. Change the source, then run design/sync.mjs. */
@@ -18,37 +18,37 @@
   color-scheme: light;
 
   /* color */
-  --paper: #FBFAF7;      /* page background */
+  --paper: #FFFFFF;      /* page background */
   --surface: #FFFFFF;    /* cards, sheets, inputs, header */
-  --wash: #F0EEE8;       /* quiet fill: tags, empty states, map ground */
-  --ink: #2B3238;        /* text, strong borders, selected controls */
-  --dim: #5C6469;        /* secondary text */
-  --line: #DAD9D3;       /* hairlines and dividers */
-  --hot: #4A6A98;        /* the app's own accent: primary action, live markers. Set per app below */
-  --app-wash: #E5ECF5;   /* the app's tint: header, highlights. Set per app below */
-  --edge: #858C91;       /* borders on controls */
+  --wash: #F0F0EE;       /* quiet fill: tags, empty states, map ground */
+  --ink: #15181B;        /* text, strong borders, selected controls */
+  --dim: #525A61;        /* secondary text */
+  --line: #D4D6D7;       /* hairlines and dividers */
+  --hot: #1F5FA8;        /* the app's own accent: primary action, live markers. Set per app below */
+  --app-wash: var(--wash); /* highlights. Neutral, never a tint of the accent */
+  --edge: #15181B;       /* borders on controls */
   --alert: #A5503C;      /* errors, late, missing. The same in every app */
   --alert-wash: #F8EAE5;
-  --ok: #3F7350;         /* resolved, cleared, good */
-  --warn: #EBC583;       /* pending, fills only */
-  --info: #3F6FA8;       /* you are here, focus ring */
+  --ok: #0B7A38;         /* resolved, cleared, good */
+  --warn: #F0B44A;       /* pending, fills only */
+  --info: #0E6FD8;       /* you are here, focus ring */
   --hot-wash: var(--app-wash);
   --ok-wash: #E9F1EA;
   --warn-wash: #FAF1DF;
   --warn-ink: #76531C;   /* pending as text */
 
   /* data: high, middle, low. Always in this order, always with a key */
-  --data-1: #BC6A50;
-  --data-2: #DDAA5A;
-  --data-3: #7D9FB0;
-  --data-0: #B9BDBF;     /* no value, or everything else */
+  --data-1: #B5471B;
+  --data-2: #E0A100;
+  --data-3: #2C6390;
+  --data-0: #A6ACB1;     /* no value, or everything else */
 
   /* maps drawn by the app itself */
-  --map-land: #F0EEE8;
-  --map-street: #DEDBD2;
-  --map-major: #C8C4B9;
-  --map-park: #DBE5D2;
-  --map-water: #D0E0E6;
+  --map-land: #F1F1EF;
+  --map-street: #DADBDA;
+  --map-major: #BBBDBD;
+  --map-park: #DCE3D6;
+  --map-water: #CFDDE4;
   --map-label: #6B6F73;
 
   /* type */
@@ -63,16 +63,17 @@
   --shadow-1: 0 2px 10px rgba(43, 50, 56, .16);
 }
 
-/* one accent, one tint and one mark per app. Set <html data-app="rats">.
-   Everything else is shared. A new app adds one line here. */
-[data-app="scoot"] { --hot: #2F7A78; --app-wash: #E3EFED; --mark: 50%; }
-[data-app="rats"] { --hot: #9A5B45; --app-wash: #F5E8E1; --mark: 50% 50% 50% 0; }
-[data-app="graffiti"] { --hot: #7E5C8E; --app-wash: #F0E8F3; --mark: 0; }
-[data-app="jurisdiction"] { --hot: #4A6A98; --app-wash: #E5ECF5; --mark: 0; --mark-turn: rotate(45deg) scale(.85); }
-[data-app="bike"] { --hot: #8A6420; --app-wash: #F6ECD6; --mark: 50% 50% 0 0; }
-[data-app="stump"] { --hot: #55754A; --app-wash: #E7EFE1; --mark: 0 80% 0 80%; }
-[data-app="my-block"] { --hot: #A0566A; --app-wash: #F6E6EA; --mark: 25%; }
-[data-app="soon"] { --hot: #5F62A0; --app-wash: #E9E9F6; --mark: 50% 0 0 50%; }
+/* one strong color per app: header line, main button, key numbers, live markers.
+   Set <html data-app="rats">. Everything else is black, white and shared.
+   A new app adds one line here. */
+[data-app="scoot"] { --hot: #00736F; }
+[data-app="rats"] { --hot: #6B4A2F; }
+[data-app="graffiti"] { --hot: #6A3FA0; }
+[data-app="jurisdiction"] { --hot: #1F5FA8; }
+[data-app="bike"] { --hot: #9B2F6B; }
+[data-app="stump"] { --hot: #2F6B2A; }
+[data-app="my-block"] { --hot: #A65A00; }
+[data-app="soon"] { --hot: #4A4FB5; }
 
 /* base */
 *, *::before, *::after { box-sizing: border-box; }
@@ -84,20 +85,16 @@ body {
 button, input, select, textarea { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid var(--info); outline-offset: 2px; }
 
-/* header: the same bar on every app. Name first, then the app's mark, controls right */
+/* header: the same bar on every app. Name first, controls right, the app's color as the line below */
 .lv-bar {
   display: flex; align-items: center; gap: var(--space-4);
   min-height: 60px; padding: var(--space-2) var(--space-4);
   padding-top: calc(env(safe-area-inset-top, 0px) + var(--space-2));
-  background: var(--app-wash); border-bottom: 1px solid var(--line);
+  background: var(--surface); border-bottom: 4px solid var(--hot);
 }
 .lv-name {
   margin: 0; white-space: nowrap; color: var(--ink); text-decoration: none;
   font: 800 32px/1 var(--font-display); letter-spacing: 0; text-transform: uppercase;
-}
-.lv-name::after {
-  content: ""; display: inline-block; width: 9px; height: 9px; margin-left: 4px;
-  background: var(--hot); border-radius: var(--mark, 50%); transform: var(--mark-turn, none);
 }
 .lv-bar__end { margin-left: auto; display: flex; align-items: center; gap: var(--space-2); }
 
@@ -560,8 +557,8 @@ function build(rows,windowStart){
 /* ---------------- map ---------------- */
 let map=null,rend=null,liveLayer=null,heat=null,ringLayer=null,labelSync=null;
 const WARD=()=>L.latLngBounds(RING);
-const GRAD={0.2:'#F3DFC4',0.4:'#E6BE85',0.6:'#D2906B',0.8:'#BC6A50',1:'#8A4636'};
-const ageColor=d=>d<3?'#BC6A50':d<=30?'#DDAA5A':'#7D9FB0';
+const GRAD={0.2:'#F6D9A8',0.4:'#EBB04A',0.6:'#D9772B',0.8:'#B5471B',1:'#7A2A0E'};
+const ageColor=d=>d<3?'#B5471B':d<=30?'#E0A100':'#2C6390';
 const ageText=d=>d<1?Math.max(1,Math.round(d*24))+'h':Math.round(d)+'d';
 
 function addStreetLabels(m){
@@ -670,7 +667,7 @@ function spark(){const c=$('spark'),r=c.getBoundingClientRect();if(!r.width)retu
  c.width=r.width*k;c.height=r.height*k;const g=c.getContext('2d');g.scale(k,k);
  const bins=new Array(NDAY).fill(0);D.points.forEach(p=>{const i=Math.floor(p[2]);if(i>=0&&i<NDAY)bins[i]++});
  const mx=Math.max(...bins,1),w=r.width/NDAY;g.clearRect(0,0,r.width,r.height);
- bins.forEach((v,i)=>{const h=(v/mx)*(r.height-8);g.fillStyle=i<t?'#BC6A50':'#DAD9D3';
+ bins.forEach((v,i)=>{const h=(v/mx)*(r.height-8);g.fillStyle=i<t?'#B5471B':'#D4D6D7';
   g.fillRect(i*w,r.height-h-2,Math.max(1,w-.3),h)})}
 const track=$('track');let drag=false;
 function seek(e){const r=track.getBoundingClientRect();
@@ -895,8 +892,8 @@ function drawSpots(){
    dragging:false,scrollWheelZoom:false,doubleClickZoom:false,touchZoom:false,keyboard:false}).setView(s.ll,16.6);
   const r=L.canvas({padding:.3});
   baseGeography(m,r); addStreetLabels(m);
-  L.circleMarker(s.ll,{radius:18,color:'#BC6A50',weight:1.4,fillColor:'#BC6A50',fillOpacity:.14,renderer:r,interactive:false}).addTo(m);
-  L.circleMarker(s.ll,{radius:4,color:'#BC6A50',weight:2,fillOpacity:1,fillColor:'#BC6A50',renderer:r,interactive:false}).addTo(m);
+  L.circleMarker(s.ll,{radius:18,color:'#B5471B',weight:1.4,fillColor:'#B5471B',fillOpacity:.14,renderer:r,interactive:false}).addTo(m);
+  L.circleMarker(s.ll,{radius:4,color:'#B5471B',weight:2,fillOpacity:1,fillColor:'#B5471B',renderer:r,interactive:false}).addTo(m);
   setTimeout(()=>m.invalidateSize(),80);
  });
  $('cards').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;
